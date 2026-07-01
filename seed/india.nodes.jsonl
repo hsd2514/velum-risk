@@ -1,0 +1,15 @@
+{"node_key": "indicator:rbi_repo_rate", "name": "RBI Repo Rate", "node_type": "indicator"}
+{"node_key": "indicator:inr", "name": "Indian Rupee (USD/INR)", "node_type": "indicator"}
+{"node_key": "event:rupee_crisis", "name": "Rupee Depreciation", "node_type": "event"}
+{"node_key": "event:rbi_rate_hike", "name": "RBI Rate Hike", "node_type": "event"}
+{"node_key": "event:monsoon_failure", "name": "Monsoon Failure", "node_type": "event"}
+{"node_key": "RELIANCE.NS", "name": "Reliance Industries", "node_type": "company", "ticker": "RELIANCE.NS"}
+{"node_key": "TCS.NS", "name": "Tata Consultancy Services", "node_type": "company", "ticker": "TCS.NS"}
+{"node_key": "INFY.NS", "name": "Infosys", "node_type": "company", "ticker": "INFY.NS"}
+{"node_key": "HDFCBANK.NS", "name": "HDFC Bank", "node_type": "company", "ticker": "HDFCBANK.NS"}
+{"node_key": "ICICIBANK.NS", "name": "ICICI Bank", "node_type": "company", "ticker": "ICICIBANK.NS"}
+{"node_key": "TATAMOTORS.NS", "name": "Tata Motors", "node_type": "company", "ticker": "TATAMOTORS.NS"}
+{"node_key": "ONGC.NS", "name": "Oil & Natural Gas Corp", "node_type": "company", "ticker": "ONGC.NS"}
+{"node_key": "BHARTIARTL.NS", "name": "Bharti Airtel", "node_type": "company", "ticker": "BHARTIARTL.NS"}
+{"node_key": "SUNPHARMA.NS", "name": "Sun Pharmaceutical", "node_type": "company", "ticker": "SUNPHARMA.NS"}
+{"node_key": "ADANIENT.NS", "name": "Adani Enterprises", "node_type": "company", "ticker": "ADANIENT.NS"}

@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Velum — Risk Desk</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <script src="https://unpkg.com/vis-network@9.1.9/standalone/umd/vis-network.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+      :root{
+        --bg:#0b0e13;--panel:#11151c;--panel2:#161b24;--panel3:#1c2230;
+        --line:#232a36;--ink:#e8edf5;--muted:#8a94a6;--dim:#5a6473;
+        --gold:#e0bd4a;--good:#46c98b;--bad:#ef5a5a;--blue:#4c8af0;
+        --purple:#b07fd0;--orange:#ef8f5a;
+        --sans:"Space Grotesk",-apple-system,sans-serif;
+        --mono:"JetBrains Mono",ui-monospace,monospace;
+      }
+      *{box-sizing:border-box;}html,body{height:100%;margin:0;}
+      body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;overflow:hidden;}
+
+      /* ── shell ── */
+      .shell{display:grid;grid-template-rows:48px 40px 1fr;height:100dvh;}
+
+      /* ── header ── */
+      header{display:flex;align-items:center;gap:.8rem;padding:0 1.2rem;border-bottom:1px solid var(--line);background:var(--panel);}
+      .mark{font-family:var(--mono);font-weight:700;font-size:.78rem;letter-spacing:.14em;color:var(--gold);border:1px solid rgba(224,189,74,.3);border-radius:6px;padding:.22rem .5rem;}
+      header h1{font-size:.95rem;font-weight:600;margin:0;color:var(--ink);}
+      .hcounts{font-family:var(--mono);font-size:.7rem;color:var(--muted);margin-left:.2rem;}
+      .hcounts b{color:var(--ink);}
+      .hright{margin-left:auto;display:flex;align-items:center;gap:.55rem;font-size:.76rem;color:var(--muted);}
+      .pip{width:7px;height:7px;border-radius:50%;background:var(--good);flex-shrink:0;animation:glow 2.4s infinite;}
+      @keyframes glow{70%{box-shadow:0 0 0 5px rgba(70,201,139,0);}100%{box-shadow:0 0 0 0 rgba(70,201,139,0);}}
+      button.lnk{font:inherit;background:none;border:none;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:.76rem;}
+      .hbtn{font:inherit;cursor:pointer;height:26px;padding:0 .7rem;border-radius:999px;border:1px solid var(--line);background:none;color:var(--muted);font-size:.76rem;}
+      .hbtn:hover{color:var(--ink);border-color:var(--muted);}
+
+      /* ── tabs ── */
+      .tabs{display:flex;align-items:stretch;border-bottom:1px solid var(--line);background:var(--panel);padding:0 1.2rem;gap:.1rem;}
+      .tab{font:inherit;font-size:.8rem;font-weight:500;background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);cursor:pointer;padding:0 .85rem;transition:color .15s,border-color .15s;margin-bottom:-1px;}
+      .tab:hover{color:var(--ink);}
+      .tab.active{color:var(--gold);border-bottom-color:var(--gold);}
+      .tab-help{font:inherit;font-size:.78rem;font-weight:500;background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);cursor:pointer;padding:0 .85rem;margin-left:auto;margin-bottom:-1px;transition:color .15s;}
+      .tab-help:hover{color:var(--ink);}
+
+      /* ── tab panes ── */
+      .pane{display:none;height:100%;min-height:0;}
+      .pane.active{display:flex;}
+
+      /* ══ DESK pane: graph + chat side by side ══ */
+      #pane-desk{flex-direction:row;}
+      .graph-col{flex:1;position:relative;border-right:1px solid var(--line);min-width:0;}
+      #graphcanvas{position:absolute;inset:0;}
+      .gcap{position:absolute;left:12px;top:10px;font-size:.72rem;color:var(--muted);background:rgba(11,14,19,.88);border:1px solid var(--line);border-radius:7px;padding:.28rem .6rem;z-index:2;pointer-events:none;}
+      .glegend{position:absolute;left:12px;bottom:12px;display:flex;gap:.6rem;flex-wrap:wrap;font-size:.68rem;color:var(--muted);background:rgba(11,14,19,.88);border:1px solid var(--line);border-radius:8px;padding:.38rem .65rem;z-index:2;pointer-events:none;}
+      .glegend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:.28rem;vertical-align:middle;}
+      .pulse-banner{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:3;display:none;align-items:center;gap:.65rem;background:rgba(15,20,28,.97);border:1px solid var(--line);border-radius:11px;padding:.5rem .9rem;box-shadow:0 6px 28px rgba(0,0,0,.55);white-space:nowrap;}
+      .pulse-banner.show{display:flex;}
+      .pv{font-family:var(--mono);font-size:1.05rem;font-weight:700;}
+      .pv.up{color:var(--good);}.pv.down{color:var(--bad);}
+      .pt{font-weight:600;font-size:.82rem;}.pd{color:var(--muted);font-size:.74rem;}
+      .px{cursor:pointer;color:var(--dim);background:none;border:none;font-size:1rem;margin-left:.1rem;}
+
+      /* chat column */
+      .chat-col{width:420px;flex-shrink:0;display:flex;flex-direction:column;background:var(--panel);min-height:0;position:relative;}
+
+      /* welcome panel — in normal flow above thread, collapses on first message */
+      #welcome{flex-shrink:0;background:var(--panel2);border-bottom:1px solid var(--line);padding:.85rem 1rem .8rem;display:flex;flex-direction:column;gap:.5rem;overflow:hidden;transition:max-height .35s ease,opacity .2s,padding .3s;max-height:300px;}
+      #welcome.gone{max-height:0;opacity:0;padding-top:0;padding-bottom:0;border-bottom:none;overflow:hidden;}
+      .wlc-logo{font-family:var(--mono);font-weight:700;font-size:.72rem;letter-spacing:.16em;color:var(--gold);border:1px solid rgba(224,189,74,.3);border-radius:6px;padding:.18rem .45rem;}
+      .wlc-title{font-size:.95rem;font-weight:700;color:var(--ink);margin-top:.05rem;}
+      .wlc-sub{font-size:.75rem;color:var(--muted);text-align:center;line-height:1.5;max-width:310px;margin-bottom:.2rem;}
+      .wlc-steps{display:flex;flex-direction:column;gap:.42rem;width:100%;max-width:360px;}
+      .wlc-step{display:flex;align-items:flex-start;gap:.6rem;font-size:.75rem;color:var(--muted);line-height:1.45;}
+      .wlc-step b{color:var(--ink);}
+      .wlc-num{flex-shrink:0;width:18px;height:18px;border-radius:50%;background:rgba(224,189,74,.12);border:1px solid rgba(224,189,74,.3);color:var(--gold);font-family:var(--mono);font-size:.65rem;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:.1rem;}
+      .wlc-eg{font-family:var(--mono);font-size:.74rem;color:var(--blue);}
+      .wlc-key{font-family:var(--mono);background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:.04rem .32rem;font-size:.74rem;color:var(--gold);}
+
+      /* slash autocomplete popup */
+      #slash-menu{
+        position:absolute;bottom:60px;left:8px;right:8px;
+        background:var(--panel);border:1px solid var(--line);
+        border-radius:12px;box-shadow:0 -8px 32px rgba(0,0,0,.55);
+        z-index:20;overflow:hidden;display:none;
+      }
+      #slash-menu.show{display:block;}
+      .sm-head{padding:.45rem .9rem;font-family:var(--mono);font-size:.67rem;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);border-bottom:1px solid var(--line);}
+      .sm-row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.5rem .8rem;padding:.52rem .9rem;cursor:pointer;transition:background .1s;}
+      .sm-row:hover,.sm-row.active{background:var(--panel2);}
+      .sm-row .sk{font-family:var(--mono);font-size:.8rem;color:var(--gold);white-space:nowrap;}
+      .sm-row .sd{font-size:.78rem;color:var(--muted);}
+      .sm-row .sh{font-size:.7rem;color:var(--dim);font-family:var(--mono);white-space:nowrap;}
+      .sm-empty{padding:.7rem .9rem;font-size:.8rem;color:var(--dim);}
+      lemma-agent-thread{
+        flex:1;min-height:0;display:block;
+        --lemma-bg:#11151c;--lemma-surface:#19202c;
+        --lemma-fg:#e8edf5;--lemma-muted:#8a94a6;
+        --lemma-accent:#e0bd4a;--lemma-accent-fg:#0b0e13;
+        --lemma-border:#232a36;--lemma-radius:11px;
+        --lemma-font:"Space Grotesk",-apple-system,sans-serif;
+        color:#e8edf5;
+      }
+
+      /* ══ PORTFOLIO pane ══ */
+      #pane-portfolio{flex-direction:column;overflow-y:auto;background:var(--panel);}
+      .port-inner{max-width:760px;margin:0 auto;padding:1.4rem 1.6rem;width:100%;}
+      .port-inner h2{font-size:1rem;font-weight:600;margin:0 0 .2rem;}
+      .port-inner .sub{color:var(--muted);font-size:.8rem;margin-bottom:1.2rem;}
+      /* add form */
+      .add-form{display:grid;grid-template-columns:1fr 1fr auto auto;gap:.5rem;margin-bottom:1.4rem;align-items:end;}
+      .add-form .fg{display:flex;flex-direction:column;gap:.25rem;}
+      .add-form label{font-size:.72rem;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);}
+      .add-form input{font:inherit;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:7px;padding:.42rem .65rem;font-size:.84rem;width:100%;}
+      .add-form input:focus{outline:none;border-color:var(--gold);}
+      .add-form input::placeholder{color:var(--dim);}
+      .btn-add{font:inherit;cursor:pointer;height:36px;padding:0 1rem;border-radius:7px;border:none;background:var(--gold);color:#0b0e13;font-weight:600;font-size:.82rem;white-space:nowrap;}
+      .btn-add:hover{background:#f0cc5a;}
+      .btn-add:disabled{opacity:.4;cursor:not-allowed;}
+      .add-status{font-size:.78rem;color:var(--good);height:16px;}
+      /* table */
+      .port-table{width:100%;border-collapse:collapse;}
+      .port-table th{font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:left;padding:.4rem .5rem;border-bottom:1px solid var(--line);}
+      .port-table td{padding:.48rem .5rem;border-bottom:1px solid rgba(35,42,54,.5);font-size:.83rem;vertical-align:middle;}
+      .port-table tr.datarow:hover td{background:var(--panel2);cursor:pointer;}
+      .tkr{font-family:var(--mono);font-weight:600;color:var(--blue);}
+      .wbar{height:4px;border-radius:2px;background:var(--blue);opacity:.55;}
+      .wpct{font-family:var(--mono);font-size:.76rem;}
+      .del-btn{font:inherit;background:none;border:none;color:var(--dim);cursor:pointer;font-size:.82rem;padding:0 .3rem;}
+      .del-btn:hover{color:var(--bad);}
+      .port-foot{margin-top:.75rem;font-family:var(--mono);font-size:.72rem;color:var(--muted);display:flex;gap:1.4rem;}
+      .port-foot b{color:var(--ink);}
+      .port-empty{padding:2.5rem;text-align:center;color:var(--muted);}
+
+      /* ══ modal ══ */
+      .modal{position:fixed;inset:0;background:rgba(5,7,10,.78);display:none;place-items:center;z-index:60;padding:1.2rem;}
+      .modal.show{display:grid;}
+      .modal .card{max-width:580px;width:100%;max-height:90dvh;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:1.5rem 1.7rem;}
+      .modal h2{margin:0 0 .2rem;font-size:1.2rem;}
+      .modal .lead{color:var(--muted);font-size:.85rem;margin:0 0 1.1rem;}
+      .modal h4{font-family:var(--mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:1.2rem 0 .4rem;}
+      .modal p,.modal li{font-size:.85rem;color:var(--ink);line-height:1.65;}
+      .modal ul{padding-left:1.1rem;margin:.3rem 0;}
+      .modal .close{float:right;cursor:pointer;background:none;border:none;color:var(--muted);font-size:1.25rem;line-height:1;}
+      .cgrid{display:grid;grid-template-columns:auto 1fr;gap:.28rem .7rem;margin:.3rem 0;}
+      .cgrid .ck{font-family:var(--mono);font-size:.76rem;color:var(--gold);}
+      .cgrid .cv{font-size:.8rem;color:var(--muted);}
+      .legrow{display:flex;gap:.7rem;flex-wrap:wrap;margin:.3rem 0;}
+      .legrow span{font-size:.78rem;color:var(--muted);}
+      .legrow i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:.28rem;vertical-align:middle;}
+
+      /* ══ cmdpal ══ */
+      .cmdpal{position:fixed;inset:0;background:rgba(5,7,10,.82);display:none;place-items:start center;z-index:70;padding:4rem 1rem 0;}
+      .cmdpal.show{display:grid;}
+      .pal-card{width:100%;max-width:520px;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 18px 55px rgba(0,0,0,.65);}
+      .pal-head{padding:.6rem 1rem;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:.7rem;color:var(--muted);}
+      .pal-row{display:grid;grid-template-columns:155px 1fr;gap:.4rem;align-items:center;padding:.52rem 1rem;cursor:pointer;border-bottom:1px solid rgba(35,42,54,.45);}
+      .pal-row:last-child{border-bottom:none;}
+      .pal-row:hover{background:var(--panel2);}
+      .pal-row .pk{font-family:var(--mono);font-size:.76rem;color:var(--gold);}
+      .pal-row .pv{font-size:.78rem;color:var(--muted);}
+      .pal-foot{padding:.42rem 1rem;font-size:.68rem;color:var(--dim);text-align:center;border-top:1px solid var(--line);}
+
+      /* markdown inside chat bubbles */
+      lemma-agent-thread::part(assistant-message),
+      lemma-agent-thread [part~="assistant-message"]{font-size:.84rem;}
+      /* global md table styles injected into shadow via ::slotted won't work,
+         so we style any md-rendered content that escapes into light DOM */
+      .md-body table{border-collapse:collapse;min-width:100%;margin:.5rem 0;font-size:.78rem;}
+      .md-body .tbl-wrap{overflow-x:auto;max-width:100%;border-radius:6px;}
+      .md-body th,.md-body td{border:1px solid var(--line);padding:.28rem .5rem;text-align:left;white-space:nowrap;}
+      .md-body th{background:var(--panel2);color:var(--gold);font-family:var(--mono);font-size:.7rem;}
+      .md-body code{font-family:var(--mono);font-size:.78rem;background:var(--panel2);padding:.1rem .35rem;border-radius:4px;}
+      .md-body strong{color:var(--ink);}
+      .md-body ul,.md-body ol{padding-left:1.2rem;margin:.3rem 0;}
+      /* misc */
+      .center{display:grid;place-items:center;height:100dvh;text-align:center;}
+      .center button{margin-top:1rem;padding:.55rem 1.4rem;font:inherit;font-weight:600;cursor:pointer;border:none;border-radius:999px;background:var(--gold);color:#0b0e13;}
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <div class="center"><div>
+        <div class="mark" style="display:inline-block">VELUM</div>
+        <p style="color:var(--muted);margin-top:.7rem">Loading risk desk…</p>
+      </div></div>
+    </div>
+    <div class="modal" id="modal"><div class="card" id="modalCard"></div></div>
+    <div class="cmdpal" id="cmdpal">
+      <div class="pal-card">
+        <div class="pal-head">/ commands — click to run</div>
+        <div class="pal-row" data-cmd="/pulse oil to $120"><span class="pk">/pulse &lt;event&gt;</span><span class="pv">Propagate event → net book impact + hedge</span></div>
+        <div class="pal-row" data-cmd="/flow oil shock"><span class="pk">/flow &lt;event&gt;</span><span class="pv">Ranked LONG/SHORT trade ideas from a shock</span></div>
+        <div class="pal-row" data-cmd="/map Crude Oil"><span class="pk">/map &lt;node&gt;</span><span class="pv">Neighbourhood: upstream drivers + downstream impacts</span></div>
+        <div class="pal-row" data-cmd="/radar"><span class="pk">/radar</span><span class="pv">Scan all events → ranked portfolio threat table</span></div>
+        <div class="pal-row" data-cmd="/calendar"><span class="pk">/calendar</span><span class="pv">Upcoming catalysts (earnings + macro) for holdings</span></div>
+        <div class="pal-row" data-cmd="/anticipate oil +20%"><span class="pk">/anticipate &lt;driver&gt; [%]</span><span class="pv">Estimated Δ% per holding if driver moves X%</span></div>
+        <div class="pal-row" data-cmd="/lint"><span class="pk">/lint</span><span class="pv">Graph health — orphans, broken links, un-pulsable events</span></div>
+        <div class="pal-row" data-cmd="/portfolio"><span class="pk">/portfolio</span><span class="pv">List holdings with weights</span></div>
+        <div class="pal-foot">Esc to close</div>
+      </div>
+    </div>
+
+    <script>
+      (function(){
+        var cfg=window.__LEMMA_CONFIG__||{};
+        var base=(cfg.apiUrl||window.location.origin).replace(/\/$/,"");
+        function load(p,n){var s=document.createElement("script");s.src=base+p;s.onload=n;s.onerror=n;document.head.appendChild(s);}
+        load("/public/sdk/lemma-client.js",function(){load("/public/sdk/lemma-ui.js",boot);});
+      })();
+
+      var client,NET,allNodes=[],allStrands=[],allHoldings=[],curPulse=null;
+      var lastNC=-1,lastSC=-1,lastPulseId=null;
+      var TYPE_COLOR={company:"#4c8af0",sector:"#7a8aa3",commodity:"#e0bd4a",country:"#5a6473",indicator:"#b07fd0",event:"#ef8f5a"};
+
+      function $(id){return document.getElementById(id);}
+      function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+      function field(r,k){return(r&&r.data&&r.data[k]!=null)?r.data[k]:(r?r[k]:undefined);}
+      function asObj(v){if(!v)return null;if(typeof v==="string"){try{return JSON.parse(v);}catch(e){return null;}}return v;}
+      function listOf(r){return(r&&(r.items||r.data))||(Array.isArray(r)?r:[]);}
+
+      async function boot(){
+        try{
+          client=new window.LemmaClient.LemmaClient();
+          var auth=await client.initialize();
+          if(auth.status!=="authenticated")return signIn();
+          await loadAll();
+          render(auth.user);
+          startPoll();
+        }catch(e){
+          $("app").innerHTML='<div class="center"><p>'+esc((e&&e.message)||"Boot failed")+'</p></div>';
+        }
+      }
+      function signIn(){
+        $("app").innerHTML='<div class="center"><div><div class="mark" style="display:inline-block">VELUM</div><p style="color:var(--muted);margin-top:.8rem">Sign in to continue.</p><button id="si">Sign in</button></div></div>';
+        $("si").onclick=function(){client.auth.redirectToAuth();};
+      }
+
+      async function loadAll(){
+        allNodes=listOf(await client.records.list("nodes",{limit:2000}));
+        allStrands=listOf(await client.records.list("strands",{limit:8000}));
+        allHoldings=listOf(await client.records.list("holdings",{limit:500}));
+        lastNC=allNodes.length;lastSC=allStrands.length;
+        var pl=await latestPulse();lastPulseId=pl?field(pl,"id"):null;
+        if(pl)curPulse=parsePulse(pl);
+      }
+      async function latestPulse(){
+        var rows=listOf(await client.records.list("pulses",{limit:20})).filter(function(r){return field(r,"status")==="complete";});
+        rows.sort(function(a,b){return String(field(b,"created_at")).localeCompare(String(field(a,"created_at")));});
+        return rows[0]||null;
+      }
+      function parsePulse(row){
+        var evNodes=allNodes.filter(function(r){return field(r,"node_type")==="event"&&field(r,"name")===field(row,"event");});
+        return{event_key:evNodes[0]?field(evNodes[0],"node_key"):null,event_name:field(row,"event"),
+          graph:asObj(field(row,"graph"))||{nodes:[],strands:[]},
+          portfolio:asObj(field(row,"portfolio_impact"))||{net:0,lines:[]}};
+      }
+
+      // ── render shell ──────────────────────────────────────
+      function render(user){
+        var who=(user&&(user.name||user.email))||"";
+        $("app").innerHTML=
+          '<div class="shell">'+
+          '<header>'+
+            '<span class="mark">VELUM</span>'+
+            '<h1>Risk Desk</h1>'+
+            '<span class="hcounts" id="counts"></span>'+
+            '<div class="hright">'+
+              '<span class="pip"></span><span>live</span>'+
+              (who?' · <b style="color:var(--ink)">'+esc(who)+'</b>':'')+
+              ' · <button class="lnk" id="so">sign out</button>'+
+              ''+
+            '</div>'+
+          '</header>'+
+          '<nav class="tabs">'+
+            '<button class="tab active" data-tab="desk">💬 Desk</button>'+
+            '<button class="tab" data-tab="portfolio">📊 Portfolio</button>'+
+            '<button class="tab-help" onclick="openHelp()">? How it works</button>'+
+          '</nav>'+
+          '<div class="pane active" id="pane-desk">'+
+            // graph
+            '<div class="graph-col">'+
+              '<div id="graphcanvas"></div>'+
+              '<div class="gcap">Living knowledge graph — grows as you chat · click any node</div>'+
+              '<div class="pulse-banner" id="pbanner"></div>'+
+              '<div class="glegend">'+
+                '<span><i style="background:var(--good)"></i>helped</span>'+
+                '<span><i style="background:var(--bad)"></i>hurt</span>'+
+                '<span><i style="background:var(--gold)"></i>shock</span>'+
+                '<span><i style="background:var(--blue)"></i>company</span>'+
+                '<span><i style="background:var(--purple)"></i>indicator</span>'+
+                '<span><i style="background:var(--orange)"></i>event</span>'+
+              '</div>'+
+            '</div>'+
+            // chat
+            '<div class="chat-col">'+
+              '<div id="slash-menu"><div class="sm-head">Commands — type to filter</div></div>'+
+              '<div id="welcome">'+
+                '<div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem">'+
+                  '<span style="font-family:var(--mono);font-size:.7rem;font-weight:700;letter-spacing:.1em;color:var(--gold)">HOW TO USE</span>'+
+                  '<button class="hbtn" onclick="dismissWelcome()" style="height:20px;padding:0 .4rem;font-size:.68rem">✕ dismiss</button>'+
+                '</div>'+
+                '<div style="display:flex;flex-direction:column;gap:.38rem">'+
+                  '<div style="font-size:.76rem;color:var(--muted);display:flex;gap:.5rem"><span style="color:var(--gold);font-family:var(--mono);font-weight:700">1.</span><span><b style="color:var(--ink)">Ask what-if:</b> <span style="font-family:var(--mono);font-size:.72rem;color:var(--blue)">"What if oil spikes to $120?"</span></span></div>'+
+                  '<div style="font-size:.76rem;color:var(--muted);display:flex;gap:.5rem"><span style="color:var(--gold);font-family:var(--mono);font-weight:700">2.</span><span><b style="color:var(--ink)">Grow graph:</b> <span style="font-family:var(--mono);font-size:.72rem;color:var(--blue)">"Add Reliance and its oil exposure"</span></span></div>'+
+                  '<div style="font-size:.76rem;color:var(--muted);display:flex;gap:.5rem"><span style="color:var(--gold);font-family:var(--mono);font-weight:700">3.</span><span><b style="color:var(--ink)">Slash commands:</b> type <span style="font-family:var(--mono);color:var(--gold);background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:0 .25rem">/</span> → /radar /flow /map /calendar /anticipate</span></div>'+
+                  '<div style="font-size:.76rem;color:var(--muted);display:flex;gap:.5rem"><span style="color:var(--gold);font-family:var(--mono);font-weight:700">4.</span><span><b style="color:var(--ink)">Book:</b> <span style="font-family:var(--mono);font-size:.72rem;color:var(--blue)">"Add 10% TCS.NS"</span> or use the Portfolio tab</span></div>'+
+                '</div>'+
+              '</div>'+
+              '<lemma-agent-thread id="thread" agent="risk-analyst" auto-approve-tools="true"></lemma-agent-thread>'+
+            '</div>'+
+          '</div>'+
+          '<div class="pane" id="pane-portfolio"></div>'+
+          '</div>';
+
+        $("so").onclick=function(){client.auth.signOut().then(function(){location.reload();});};
+        document.querySelectorAll(".pal-row").forEach(function(r){r.onclick=function(){$("cmdpal").classList.remove("show");sendChat(r.dataset.cmd);};});
+        $("cmdpal").onclick=function(e){if(e.target===$("cmdpal"))$("cmdpal").classList.remove("show");};
+        document.addEventListener("keydown",function(e){if(e.key==="Escape"){$("cmdpal").classList.remove("show");hideSlash();}});
+        document.querySelectorAll(".tab").forEach(function(t){t.onclick=function(){switchTab(t.dataset.tab);};});
+        updateCounts();
+        drawGraph(curPulse);
+        if(curPulse)showBanner(curPulse);
+        renderPortfolio();
+        setTimeout(initSlash,800);
+        setTimeout(initMarkdown,800);
+      }
+
+      function switchTab(name){
+        document.querySelectorAll(".tab").forEach(function(t){t.classList.toggle("active",t.dataset.tab===name);});
+        document.querySelectorAll(".pane").forEach(function(p){p.classList.toggle("active",p.id==="pane-"+name);});
+        if(name==="desk"&&NET)setTimeout(function(){NET.redraw();},50);
+        if(name==="portfolio")renderPortfolio();
+      }
+      function dismissWelcome(){var w=$("welcome");if(w&&!w.classList.contains("gone"))w.classList.add("gone");}
+      function startChat(text){dismissWelcome();sendChat(text);}
+      function sendChat(text){
+        dismissWelcome();
+        var t=$("thread");if(!t)return;
+        if(typeof t.send==="function"){try{t.send(text);return;}catch(e){}}
+        var tries=0;var iv=setInterval(function(){t=$("thread");if(t&&typeof t.send==="function"){clearInterval(iv);try{t.send(text);}catch(e){}}if(++tries>30)clearInterval(iv);},200);
+      }
+      // ── slash autocomplete ────────────────────────────────
+      var CMDS=[
+        {cmd:"/pulse",hint:"<event>",desc:"Propagate event through graph → net book impact + hedge",eg:"/pulse oil to $120"},
+        {cmd:"/flow",hint:"<event>",desc:"Ranked LONG/SHORT trade ideas from a shock",eg:"/flow rupee crisis"},
+        {cmd:"/map",hint:"<node>",desc:"Upstream drivers + downstream impacts for any node",eg:"/map Crude Oil"},
+        {cmd:"/radar",hint:"",desc:"Scan ALL events → ranked portfolio threat table",eg:"/radar"},
+        {cmd:"/calendar",hint:"",desc:"Upcoming catalysts (earnings + macro) for your holdings",eg:"/calendar"},
+        {cmd:"/anticipate",hint:"<driver> [%]",desc:"Estimated Δ% per holding if driver moves X%",eg:"/anticipate oil +20%"},
+        {cmd:"/lint",hint:"",desc:"Graph health: orphans, broken links, un-pulsable events",eg:"/lint"},
+        {cmd:"/portfolio",hint:"",desc:"List current holdings with weights",eg:"/portfolio"},
+      ];
+      var slashInput=null,slashSel=0,slashActive=false;
+
+      function initSlash(){
+        var t=$("thread");if(!t)return;
+        var tries=0;
+        var iv=setInterval(function(){
+          if(!t.shadowRoot){if(++tries>80)clearInterval(iv);return;}
+          clearInterval(iv);
+          // attach to the shadow ROOT — survives input recreation
+          var sr=t.shadowRoot;
+          sr.addEventListener("input",function(e){
+            var el=e.target;
+            if(el.tagName!=="INPUT"&&el.tagName!=="TEXTAREA")return;
+            dismissWelcome();
+            slashInput=el;
+            var val=(el.value||"").trimStart();
+            if(val.startsWith("/")){
+              var q=val.slice(1).toLowerCase();
+              showSlash(CMDS.filter(function(c){return !q||c.cmd.slice(1).startsWith(q)||c.desc.toLowerCase().includes(q);}),q);
+            }else{hideSlash();}
+          });
+          sr.addEventListener("keydown",function(e){
+            var el=e.target;
+            if(el.tagName!=="INPUT"&&el.tagName!=="TEXTAREA")return;
+            slashInput=el;
+            onSlashKey(e);
+          },true);
+          sr.addEventListener("focusout",function(e){
+            var el=e.target;
+            if(el.tagName==="INPUT"||el.tagName==="TEXTAREA")setTimeout(hideSlash,160);
+          },true);
+        },250);
+      }
+
+      function onSlashInput(){} // no-op, handled above
+
+      function showSlash(list,q){
+        var menu=$("slash-menu");if(!menu)return;
+        slashActive=true;slashSel=0;
+        if(!list.length){menu.innerHTML='<div class="sm-head">Commands</div><div class="sm-empty">No match — keep typing</div>';menu.classList.add("show");return;}
+        var rows=list.map(function(c,i){
+          return '<div class="sm-row'+(i===0?" active":"")+'\" data-cmd="'+esc(c.eg)+'" data-fill="'+esc(c.cmd+(c.hint?" "+c.hint:""))+'">'+
+            '<span class="sk">'+esc(c.cmd)+'</span>'+
+            '<span class="sd">'+esc(c.desc)+'</span>'+
+            (c.hint?'<span class="sh">'+esc(c.hint)+'</span>':'')+
+          '</div>';
+        }).join("");
+        menu.innerHTML='<div class="sm-head">Commands — ↑↓ navigate · Enter to fill · Tab to send</div>'+rows;
+        menu.querySelectorAll(".sm-row").forEach(function(r,i){
+          r.onmousedown=function(e){
+            e.preventDefault();
+            var fill=r.dataset.fill;
+            if(fill.indexOf("<")>-1){
+              // has argument — fill into input so user can complete it
+              setInputVal(fill+" ");
+              hideSlash();
+            }else{
+              // no args — send immediately
+              hideSlash();
+              sendChat(r.dataset.cmd);
+            }
+          };
+        });
+        menu.classList.add("show");
+      }
+
+      function onSlashKey(e){
+        if(!slashActive)return;
+        var rows=$("slash-menu").querySelectorAll(".sm-row");
+        if(!rows.length)return;
+        if(e.key==="ArrowDown"){e.preventDefault();slashSel=Math.min(slashSel+1,rows.length-1);updateSel(rows);}
+        else if(e.key==="ArrowUp"){e.preventDefault();slashSel=Math.max(slashSel-1,0);updateSel(rows);}
+        else if(e.key==="Tab"||e.key==="Enter"){
+          var row=rows[slashSel];if(!row)return;
+          var fill=row.dataset.fill;
+          if(e.key==="Tab"||fill.indexOf("<")===-1){
+            e.preventDefault();
+            if(fill.indexOf("<")>-1){setInputVal(fill+" ");hideSlash();}
+            else{hideSlash();sendChat(row.dataset.cmd);}
+          }
+        }
+        else if(e.key==="Escape"){hideSlash();}
+      }
+
+      function updateSel(rows){rows.forEach(function(r,i){r.classList.toggle("active",i===slashSel);});}
+      function hideSlash(){slashActive=false;var m=$("slash-menu");if(m)m.classList.remove("show");}
+      function setInputVal(val){
+        if(!slashInput)return;
+        var nativeSetter=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,"value");
+        if(nativeSetter&&nativeSetter.set){nativeSetter.set.call(slashInput,val);}else{slashInput.value=val;}
+        slashInput.dispatchEvent(new Event("input",{bubbles:true}));
+        slashInput.focus();
+      }
+
+      // markdown rendering: observe thread shadow DOM for new assistant messages
+      function initMarkdown(){
+        if(typeof marked==="undefined")return;
+        marked.setOptions({breaks:true,gfm:true});
+        var t=$("thread");if(!t)return;
+        function renderMd(root){
+          if(!root)return;
+          // target any element that looks like an assistant bubble
+          root.querySelectorAll("[part~='assistant-message'],[class*='assistant'],[class*='message-content'],[class*='bubble']").forEach(function(el){
+            if(el.dataset.mdDone)return;
+            el.dataset.mdDone="1";
+            var raw=el.textContent||"";
+            if(raw.indexOf("**")>-1||raw.indexOf("|")>-1||raw.indexOf("\n#")>-1||raw.indexOf("- ")>-1){
+              try{
+                el.classList.add("md-body");
+                el.innerHTML=marked.parse(raw);
+                // wrap tables in scroll div
+                el.querySelectorAll("table").forEach(function(tbl){
+                  if(tbl.parentNode.classList&&tbl.parentNode.classList.contains("tbl-wrap"))return;
+                  var w=document.createElement("div");w.className="tbl-wrap";
+                  tbl.parentNode.insertBefore(w,tbl);w.appendChild(tbl);
+                });
+              }catch(e){}
+            }
+          });
+        }
+        function injectShadowStyles(root){
+          if(!root||root.querySelector("#velum-shadow-css"))return;
+          var s=document.createElement("style");s.id="velum-shadow-css";
+          s.textContent=[
+            /* bubble content must not overflow */
+            "*{box-sizing:border-box;}",
+            "[class*='message'],[class*='bubble'],[class*='content']{word-break:break-word;overflow-wrap:anywhere;max-width:100%;}",
+            /* tables scroll inside bubble */
+            "table{border-collapse:collapse;width:max-content;max-width:100%;font-size:.78rem;margin:.4rem 0;}",
+            "th,td{border:1px solid #232a36;padding:.25rem .45rem;text-align:left;white-space:nowrap;}",
+            "th{background:#19202c;color:#e0bd4a;font-size:.7rem;}",
+            ".tbl-wrap{overflow-x:auto;max-width:100%;display:block;}",
+            /* code blocks */
+            "code,pre{font-family:'JetBrains Mono',monospace;font-size:.77rem;background:#19202c;border-radius:4px;}",
+            "code{padding:.1rem .3rem;}",
+            "pre{padding:.6rem .8rem;overflow-x:auto;max-width:100%;}",
+            /* lists */
+            "ul,ol{padding-left:1.2rem;margin:.3rem 0;}",
+            "strong{color:#e8edf5;}",
+          ].join("");
+          root.insertBefore(s,root.firstChild);
+        }
+        function observe(root){
+          if(!root)return;
+          injectShadowStyles(root);
+          renderMd(root);
+          var obs=new MutationObserver(function(){renderMd(root);});
+          obs.observe(root,{childList:true,subtree:true,characterData:true});
+        }
+        // wait for shadow root
+        var tries=0;var iv=setInterval(function(){
+          if(t.shadowRoot){clearInterval(iv);observe(t.shadowRoot);}
+          if(++tries>40)clearInterval(iv);
+        },250);
+      }
+      function updateCounts(){var c=$("counts");if(c)c.innerHTML='<b>'+allNodes.length+'</b> nodes · <b>'+allStrands.length+'</b> links';}
+
+      // ── graph ──────────────────────────────────────────────
+      function drawGraph(pulse){
+        var el=$("graphcanvas");if(!el)return;
+        var sevByKey={},signByKey={},litEdges={};
+        if(pulse&&pulse.graph){
+          (pulse.graph.nodes||[]).forEach(function(n){sevByKey[n.node_key]=n.severity;signByKey[n.node_key]=n.sign;});
+          (pulse.graph.strands||[]).forEach(function(s){litEdges[s.source+"→"+s.target]=true;});
+        }
+        var lit=!!(pulse&&(pulse.graph&&(pulse.graph.nodes||[]).length));
+        var nodes=allNodes.map(function(r){
+          var key=field(r,"node_key"),type=field(r,"node_type"),sev=sevByKey[key],isEv=pulse&&pulse.event_key===key;
+          var color,size=11,fc="#8a94a6",bw=1;
+          if(isEv){color="#e0bd4a";size=26;fc="#fff";bw=2;}
+          else if(sev!=null){color=signByKey[key]>=0?"#46c98b":"#ef5a5a";size=11+Math.round(sev*24);fc="#e8edf5";bw=2;}
+          else if(lit){color="#222933";fc="#3d4857";}
+          else{color=TYPE_COLOR[type]||"#7a8aa3";}
+          return{id:key,label:field(r,"name"),shape:"dot",size:size,
+            color:{background:color,border:isEv?"#ffe89a":color,highlight:{background:color,border:"#fff"}},
+            borderWidth:bw,font:{color:fc,size:12,face:"Space Grotesk"},
+            title:field(r,"name")+" ("+type+")"+(sev!=null?" · sev "+sev.toFixed(2):"")};
+        });
+        var edges=allStrands.map(function(r,i){
+          var s=field(r,"source"),t=field(r,"target"),sg=field(r,"sign"),on=litEdges[s+"→"+t];
+          return{id:i,from:s,to:t,
+            arrows:{to:{enabled:true,scaleFactor:.38}},
+            color:{color:on?(sg>=0?"#46c98b":"#ef5a5a"):(lit?"#16202e":"#232d3d"),opacity:on?.9:(lit?.35:.52)},
+            width:on?2.2:0.65,smooth:{type:"continuous"}};
+        });
+        var opts={physics:{stabilization:{iterations:160},barnesHut:{gravitationalConstant:-9000,springLength:115,springConstant:.032,damping:.5}},interaction:{hover:true,tooltipDelay:100},nodes:{scaling:{min:7,max:38}}};
+        if(NET)NET.destroy();
+        NET=new vis.Network(el,{nodes:new vis.DataSet(nodes),edges:new vis.DataSet(edges)},opts);
+        NET.on("click",function(p){
+          if(p.nodes&&p.nodes.length){
+            var n=allNodes.find(function(r){return field(r,"node_key")===p.nodes[0];});
+            if(n)sendChat("Tell me about "+field(n,"name")+" — exposure, key risks, and what moves it.");
+          }
+        });
+        if(lit&&pulse.event_key)NET.once("stabilized",function(){try{NET.focus(pulse.event_key,{scale:.75,animation:{duration:550}});}catch(e){}});
+      }
+      function showBanner(pulse){
+        var b=$("pbanner");if(!b)return;
+        var pf=pulse.portfolio||{},net=pf.net||0,lines=(pf.lines||[]).slice();
+        var worst=lines.slice().sort(function(a,b_){return a.contribution-b_.contribution;})[0];
+        var icon=net<=-0.03?"📉":net>=0.03?"📈":"⚖️";
+        b.innerHTML='<span class="pv '+(net>=0?"up":"down")+'">'+(net>=0?"+":"")+net.toFixed(3)+'</span>'+
+          '<div><div class="pt">'+icon+' '+(net<=-0.03?"Headwind":net>=0.03?"Tailwind":"Balanced")+' · '+esc(pulse.event_name||"")+'</div>'+
+          '<div class="pd">'+(worst?"worst: "+esc(worst.ticker)+" · ":"")+'click × to dismiss</div></div>'+
+          '<button class="px" id="bx">×</button>';
+        b.classList.add("show");
+        $("bx").onclick=function(){b.classList.remove("show");};
+      }
+
+      // ── portfolio ─────────────────────────────────────────
+      function renderPortfolio(){
+        var el=$("pane-portfolio");if(!el)return;
+        var rows=allHoldings.slice().sort(function(a,b){return(field(b,"weight")||0)-(field(a,"weight")||0);});
+        var total=rows.reduce(function(s,r){return s+(field(r,"weight")||0);},0);
+        var maxW=rows.length?(field(rows[0],"weight")||0.01):0.01;
+
+        var html='<div class="port-inner">'+
+          '<h2>Portfolio Book</h2>'+
+          '<p class="sub">Add positions here or tell Velum in chat: <span style="font-family:var(--mono);color:var(--gold)">"Add 10% TCS.NS to my book"</span></p>'+
+          // add form
+          '<div class="add-form">'+
+            '<div class="fg"><label>Ticker</label><input id="ai-tkr" placeholder="e.g. AAPL, TCS.NS" /></div>'+
+            '<div class="fg"><label>Name</label><input id="ai-nm" placeholder="e.g. Apple Inc." /></div>'+
+            '<div class="fg"><label>Weight %</label><input id="ai-wt" type="number" min="0" max="100" step="0.5" placeholder="10" style="width:90px" /></div>'+
+            '<button class="btn-add" id="ai-add" onclick="addHolding()">+ Add</button>'+
+          '</div>'+
+          '<div class="add-status" id="add-status"></div>';
+
+        if(!rows.length){
+          html+='<div class="port-empty">No holdings yet — add one above or ask Velum.</div>';
+        }else{
+          html+='<table class="port-table">'+
+            '<thead><tr><th>Ticker</th><th>Name</th><th>Weight</th><th></th><th></th></tr></thead><tbody>';
+          rows.forEach(function(r){
+            var tkr=field(r,"ticker")||"",nm=field(r,"name")||tkr,wt=field(r,"weight")||0;
+            var pct=Math.round(wt*100),barW=Math.round((wt/maxW)*140);
+            var rid=field(r,"id")||"";
+            html+='<tr class="datarow" onclick="sendChatAbout(\''+esc(tkr)+'\')">'+
+              '<td class="tkr">'+esc(tkr)+'</td>'+
+              '<td>'+esc(nm)+'</td>'+
+              '<td><span class="wpct">'+pct+'%</span></td>'+
+              '<td><div class="wbar" style="width:'+barW+'px"></div></td>'+
+              '<td><button class="del-btn" title="Remove" onclick="delHolding(event,\''+esc(rid)+'\',\''+esc(tkr)+'\')">✕</button></td>'+
+              '</tr>';
+          });
+          html+='</tbody></table>'+
+            '<div class="port-foot"><span><b>'+rows.length+'</b> positions</span><span><b>'+Math.round(total*100)+'%</b> deployed</span></div>';
+        }
+        html+='</div>';
+        el.innerHTML=html;
+      }
+      function sendChatAbout(tkr){
+        switchTab("desk");
+        sendChat("Tell me about "+tkr+" — our exposure, key risks, and how it fits the book.");
+      }
+      async function addHolding(){
+        var tkr=($("ai-tkr").value||"").trim().toUpperCase();
+        var nm=($("ai-nm").value||"").trim()||tkr;
+        var wt=parseFloat($("ai-wt").value||"0")/100;
+        var st=$("add-status");
+        if(!tkr||wt<=0){st.textContent="Enter ticker and weight.";st.style.color="var(--bad)";return;}
+        $("ai-add").disabled=true;st.textContent="Adding…";st.style.color="var(--muted)";
+        try{
+          // upsert: delete existing row for ticker then create
+          var existing=allHoldings.find(function(r){return(field(r,"ticker")||"").toUpperCase()===tkr;});
+          if(existing&&field(existing,"id"))await client.records.delete("holdings",field(existing,"id")).catch(function(){});
+          await client.records.create("holdings",{ticker:tkr,name:nm,weight:wt});
+          allHoldings=listOf(await client.records.list("holdings",{limit:500}));
+          st.textContent="✓ Added "+tkr;st.style.color="var(--good)";
+          $("ai-tkr").value="";$("ai-nm").value="";$("ai-wt").value="";
+          renderPortfolio();
+          setTimeout(function(){if($("add-status"))$("add-status").textContent="";},3000);
+        }catch(e){st.textContent="Error: "+(e&&e.message)||"failed";st.style.color="var(--bad)";}
+        $("ai-add").disabled=false;
+      }
+      async function delHolding(ev,id,tkr){
+        ev.stopPropagation();
+        if(!id){sendChat("Remove "+tkr+" from my book");return;}
+        try{
+          await client.records.delete("holdings",id);
+          allHoldings=listOf(await client.records.list("holdings",{limit:500}));
+          renderPortfolio();
+        }catch(e){sendChat("Remove "+tkr+" from my book");}
+      }
+
+      // ── live poll ─────────────────────────────────────────
+      function startPoll(){setInterval(tick,4000);}
+      async function tick(){
+        try{
+          var nodes=listOf(await client.records.list("nodes",{limit:2000}));
+          var strands=listOf(await client.records.list("strands",{limit:8000}));
+          var holdings=listOf(await client.records.list("holdings",{limit:500}));
+          var gChanged=nodes.length!==lastNC||strands.length!==lastSC;
+          if(gChanged){allNodes=nodes;allStrands=strands;lastNC=nodes.length;lastSC=strands.length;updateCounts();drawGraph(curPulse);}
+          allHoldings=holdings;
+          var pl=await latestPulse();
+          if(pl&&field(pl,"id")!==lastPulseId){
+            lastPulseId=field(pl,"id");curPulse=parsePulse(pl);
+            drawGraph(curPulse);showBanner(curPulse);
+          }
+        }catch(e){}
+      }
+
+      // ── help ──────────────────────────────────────────────
+      function openHelp(){
+        $("modalCard").innerHTML=
+          '<button class="close" id="mc">×</button>'+
+          '<h2>Velum — Risk Desk</h2>'+
+          '<p class="lead">An AI-powered risk copilot that builds a <b>living knowledge graph</b> of how markets are wired — then propagates shocks through it to show you what hits your book and how hard.</p>'+
+
+          '<h4>The two panels</h4>'+
+          '<p><b>Graph (left)</b> — Every node is a market entity (company, commodity, sector, macro indicator, event). Every edge is a researched causal link with a weight, sign (+/−), and lag. The graph grows as you talk — the agent writes new links from its own knowledge.</p>'+
+          '<p><b>Chat (right)</b> — Your analyst. Talk in plain English or use slash commands. After any pulse, nodes light up green (helped) or red (hurt) and a banner shows the net portfolio impact.</p>'+
+
+          '<h4>What-if questions</h4>'+
+          '<ul>'+
+          '<li>Just ask naturally: <b>"What if oil spikes to $120?"</b> or <b>"RBI hikes rates by 50bps — what happens to my book?"</b></li>'+
+          '<li>The agent runs a graph pulse, traces impact through every connected holding, and returns: net signed exposure, top 3 worst positions, and a hedge suggestion.</li>'+
+          '<li>The graph highlights the full impact path in real time.</li>'+
+          '</ul>'+
+
+          '<h4>Growing the graph</h4>'+
+          '<ul>'+
+          '<li><b>"Add Reliance Industries and link it to crude oil"</b> — agent creates the node and wires the strand with weight + sign from its own knowledge.</li>'+
+          '<li><b>Click any node in the graph</b> — instantly asks Velum about its exposures and what drives it.</li>'+
+          '<li>Indian tickers use <b>.NS</b> suffix (e.g. RELIANCE.NS, TCS.NS, INFY.NS).</li>'+
+          '</ul>'+
+
+          '<h4>Slash commands — type / in the chat box to see all</h4>'+
+          '<div class="cgrid">'+
+          '<span class="ck">/pulse &lt;event&gt;</span><span class="cv">Propagate a shock through the graph → net book impact, top 3 worst, hedge suggestion. E.g. <i>/pulse oil to $120</i></span>'+
+          '<span class="ck">/flow &lt;event&gt;</span><span class="cv">Run a pulse then generate ranked LONG/SHORT trade ideas with conviction + time window. E.g. <i>/flow rupee crisis</i></span>'+
+          '<span class="ck">/map &lt;node&gt;</span><span class="cv">Show all upstream drivers and downstream impacts for any node. E.g. <i>/map Crude Oil</i></span>'+
+          '<span class="ck">/radar</span><span class="cv">Scan every event node, pulse each, rank by absolute portfolio impact. Shows your biggest hidden threats.</span>'+
+          '<span class="ck">/calendar</span><span class="cv">List upcoming catalysts (earnings, macro events) for all your holdings. Web-searches for missing dates.</span>'+
+          '<span class="ck">/anticipate &lt;driver&gt; [%]</span><span class="cv">Estimate Δ% per holding if a driver moves by X%. E.g. <i>/anticipate oil +20%</i></span>'+
+          '<span class="ck">/lint</span><span class="cv">Graph health check — finds orphan nodes, events with no outgoing links, broken strand references.</span>'+
+          '<span class="ck">/portfolio</span><span class="cv">List all holdings with weights and show if total ≠ 100%.</span>'+
+          '</div>'+
+
+          '<h4>Portfolio tab</h4>'+
+          '<p>Add positions with the form (ticker · name · weight%). Click any row → Velum runs a full analysis. Hit ✕ to remove. Or just tell Velum in chat: <b>"Add 15% HDFC.NS to my book"</b> or <b>"Remove TCS from my book"</b>.</p>'+
+
+          '<h4>Reading the graph</h4>'+
+          '<div class="legrow">'+
+          '<span><i style="background:var(--good)"></i>helped by shock</span>'+
+          '<span><i style="background:var(--bad)"></i>hurt by shock</span>'+
+          '<span><i style="background:var(--gold)"></i>shock origin</span>'+
+          '<span><i style="background:var(--blue)"></i>company</span>'+
+          '<span><i style="background:var(--purple)"></i>macro indicator</span>'+
+          '<span><i style="background:var(--orange)"></i>event</span>'+
+          '</div>'+
+          '<p>Node size = severity of impact. Strands glow green/red to trace the propagation path. Dimmed nodes = not reached by this shock.</p>'+
+
+          '<h4>Tips</h4>'+
+          '<ul>'+
+          '<li>The graph starts empty — <b>build it through chat</b>. Ask Velum to add sectors, link commodities, wire macro drivers.</li>'+
+          '<li>The more links you add, the more powerful pulse results become.</li>'+
+          '<li>Use <b>/lint</b> periodically to catch broken links or orphan nodes.</li>'+
+          '<li>Use <b>/radar</b> as a morning brief — it surfaces the biggest risks across all known events.</li>'+
+          '</ul>';
+        $("modal").classList.add("show");
+        $("mc").onclick=function(){$("modal").classList.remove("show");};
+        $("modal").onclick=function(e){if(e.target===$("modal"))$("modal").classList.remove("show");};
+      }
+    </script>
+  </body>
+</html>

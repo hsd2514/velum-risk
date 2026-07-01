@@ -1,0 +1,13 @@
+{
+  // The desk's portfolio positions. Shared team book (enable_rls:false).
+  "name": "holdings",
+  "primary_key_column": "id",
+  "enable_rls": false,
+  "visibility": "POD",
+  "columns": [
+    { "name": "ticker", "type": "TEXT", "required": true, "max_length": 24 },
+    { "name": "name", "type": "TEXT", "max_length": 200 },
+    { "name": "weight", "type": "FLOAT", "required": true, "default": 0.0 }
+  ],
+  "config": {}
+}

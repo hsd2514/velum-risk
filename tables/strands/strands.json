@@ -1,0 +1,20 @@
+{
+  // Directed, weighted relationships between nodes (by node_key). Shared.
+  "name": "strands",
+  "primary_key_column": "id",
+  "enable_rls": false,
+  "visibility": "POD",
+  "columns": [
+    { "name": "source", "type": "TEXT", "required": true, "max_length": 120 },
+    { "name": "target", "type": "TEXT", "required": true, "max_length": 120 },
+    { "name": "relationship", "type": "TEXT", "required": true, "max_length": 120 },
+    { "name": "weight", "type": "FLOAT", "required": true, "default": 1.0 },
+    // sign: +1 = source helps target, -1 = source hurts target.
+    { "name": "sign", "type": "INTEGER", "required": true, "default": 1 },
+    // lag: when the effect lands. immediate | days | weeks | quarters.
+    { "name": "lag", "type": "TEXT", "default": "days", "max_length": 24 },
+    { "name": "evidence", "type": "TEXT", "max_length": 2000 },
+    { "name": "source_url", "type": "TEXT", "max_length": 500 }
+  ],
+  "config": {}
+}

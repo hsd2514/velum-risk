@@ -1,0 +1,47 @@
+{"node_key": "sector:technology", "name": "Technology", "node_type": "sector"}
+{"node_key": "sector:energy", "name": "Energy", "node_type": "sector"}
+{"node_key": "sector:financials", "name": "Financials", "node_type": "sector"}
+{"node_key": "sector:consumer_discretionary", "name": "Consumer Discretionary", "node_type": "sector"}
+{"node_key": "sector:consumer_staples", "name": "Consumer Staples", "node_type": "sector"}
+{"node_key": "sector:industrials", "name": "Industrials", "node_type": "sector"}
+{"node_key": "sector:materials", "name": "Materials", "node_type": "sector"}
+{"node_key": "sector:communication_services", "name": "Communication Services", "node_type": "sector"}
+{"node_key": "sector:real_estate", "name": "Real Estate", "node_type": "sector"}
+{"node_key": "sector:utilities", "name": "Utilities", "node_type": "sector"}
+{"node_key": "sector:healthcare", "name": "Healthcare", "node_type": "sector"}
+{"node_key": "country:US", "name": "United States", "node_type": "country"}
+{"node_key": "country:KR", "name": "South Korea", "node_type": "country"}
+{"node_key": "country:TW", "name": "Taiwan", "node_type": "country"}
+{"node_key": "country:CN", "name": "China", "node_type": "country"}
+{"node_key": "country:SA", "name": "Saudi Arabia", "node_type": "country"}
+{"node_key": "commodity:oil", "name": "Crude Oil", "node_type": "commodity"}
+{"node_key": "commodity:gold", "name": "Gold", "node_type": "commodity"}
+{"node_key": "commodity:lithium", "name": "Lithium", "node_type": "commodity"}
+{"node_key": "commodity:natural_gas", "name": "Natural Gas", "node_type": "commodity"}
+{"node_key": "commodity:copper", "name": "Copper", "node_type": "commodity"}
+{"node_key": "indicator:fed_funds_rate", "name": "Federal Funds Rate", "node_type": "indicator"}
+{"node_key": "indicator:cpi", "name": "CPI Inflation", "node_type": "indicator"}
+{"node_key": "indicator:10y_yield", "name": "10Y Treasury Yield", "node_type": "indicator"}
+{"node_key": "indicator:dxy", "name": "US Dollar Index", "node_type": "indicator"}
+{"node_key": "indicator:vix", "name": "Volatility Index", "node_type": "indicator"}
+{"node_key": "event:oil_shock", "name": "Oil Shock", "node_type": "event"}
+{"node_key": "event:rate_hike", "name": "Interest Rate Hike", "node_type": "event"}
+{"node_key": "event:semiconductor_shortage", "name": "Semiconductor Shortage", "node_type": "event"}
+{"node_key": "event:middle_east_conflict", "name": "Middle East Conflict", "node_type": "event"}
+{"node_key": "event:trade_war", "name": "US-China Trade War", "node_type": "event"}
+{"node_key": "event:recession", "name": "Recession", "node_type": "event"}
+{"node_key": "AAPL", "name": "Apple Inc.", "node_type": "company", "ticker": "AAPL"}
+{"node_key": "MSFT", "name": "Microsoft Corp.", "node_type": "company", "ticker": "MSFT"}
+{"node_key": "NVDA", "name": "NVIDIA Corp.", "node_type": "company", "ticker": "NVDA"}
+{"node_key": "TSM", "name": "Taiwan Semiconductor", "node_type": "company", "ticker": "TSM"}
+{"node_key": "TSLA", "name": "Tesla Inc.", "node_type": "company", "ticker": "TSLA"}
+{"node_key": "XOM", "name": "Exxon Mobil", "node_type": "company", "ticker": "XOM"}
+{"node_key": "CVX", "name": "Chevron Corp.", "node_type": "company", "ticker": "CVX"}
+{"node_key": "JPM", "name": "JPMorgan Chase", "node_type": "company", "ticker": "JPM"}
+{"node_key": "BAC", "name": "Bank of America", "node_type": "company", "ticker": "BAC"}
+{"node_key": "GOOGL", "name": "Alphabet Inc.", "node_type": "company", "ticker": "GOOGL"}
+{"node_key": "AMZN", "name": "Amazon.com", "node_type": "company", "ticker": "AMZN"}
+{"node_key": "META", "name": "Meta Platforms", "node_type": "company", "ticker": "META"}
+{"node_key": "AVGO", "name": "Broadcom Inc.", "node_type": "company", "ticker": "AVGO"}
+{"node_key": "DAL", "name": "Delta Air Lines", "node_type": "company", "ticker": "DAL"}
+{"node_key": "UAL", "name": "United Airlines", "node_type": "company", "ticker": "UAL"}

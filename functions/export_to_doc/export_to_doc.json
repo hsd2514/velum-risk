@@ -1,0 +1,13 @@
+{
+  "name": "export_to_doc",
+  "description": "Export a markdown report to Google Docs or Notion. Returns the URL of the created document.",
+  "type": "API",
+  "visibility": "POD",
+  "code": { "$file": "code.py" },
+  "permissions": { "grants": [
+    { "resource_type": "connector", "resource_name": "google_docs",
+      "permission_ids": ["connector.use"], "resource_id": "019f1cf8-1b3d-77c3-8fd2-3d3a23bee1a3" },
+    { "resource_type": "connector", "resource_name": "notion",
+      "permission_ids": ["connector.use"], "resource_id": "019f1cf9-dc93-71ff-bdb2-53347b01cb22" }
+  ] }
+}

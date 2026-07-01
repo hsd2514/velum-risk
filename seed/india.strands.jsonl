@@ -1,0 +1,41 @@
+{"source": "RELIANCE.NS", "target": "sector:energy", "relationship": "belongs_to_sector", "weight": 1.0, "sign": 1, "lag": "immediate", "evidence": "NSE/GICS classification"}
+{"source": "RELIANCE.NS", "target": "country:IN", "relationship": "domiciled_in", "weight": 1.0, "sign": 1, "lag": "immediate", "evidence": "Listed on NSE India"}
+{"source": "TCS.NS", "target": "sector:technology", "relationship": "belongs_to_sector", "weight": 1.0, "sign": 1, "lag": "immediate", "evidence": "NSE/GICS classification"}
+{"source": "TCS.NS", "target": "country:IN", "relationship": "domiciled_in", "weight": 1.0, "sign": 1, "lag": "immediate", "evidence": "Listed on NSE India"}
+{"source": "INFY.NS", "target": "sector:technology", "relationship": "belongs_to_sector", "weight": 1.0, "sign": 1, "lag": "immediate", "evidence": "NSE/GICS classification"}
+{"source": "INFY.NS", "target": "country:IN", "relationship": "domiciled_in", "weight": 1.0, "sign": 1, "lag": "immediate", "evidence": "Listed on NSE India"}
+{"source": "HDFCBANK.NS", "target": "sector:financials", "relationship": "belongs_to_sector", "weight": 1.0, "sign": 1, "lag": "immediate", "evidence": "NSE/GICS classification"}
+{"source": "HDFCBANK.NS", "target": "country:IN", "relationship": "domiciled_in", "weight": 1.0, "sign": 1, "lag": "immediate", "evidence": "Listed on NSE India"}
+{"source": "ICICIBANK.NS", "target": "sector:financials", "relationship": "belongs_to_sector", "weight": 1.0, "sign": 1, "lag": "immediate", "evidence": "NSE/GICS classification"}
+{"source": "ICICIBANK.NS", "target": "country:IN", "relationship": "domiciled_in", "weight": 1.0, "sign": 1, "lag": "immediate", "evidence": "Listed on NSE India"}
+{"source": "TATAMOTORS.NS", "target": "sector:consumer_discretionary", "relationship": "belongs_to_sector", "weight": 1.0, "sign": 1, "lag": "immediate", "evidence": "NSE/GICS classification"}
+{"source": "TATAMOTORS.NS", "target": "country:IN", "relationship": "domiciled_in", "weight": 1.0, "sign": 1, "lag": "immediate", "evidence": "Listed on NSE India"}
+{"source": "ONGC.NS", "target": "sector:energy", "relationship": "belongs_to_sector", "weight": 1.0, "sign": 1, "lag": "immediate", "evidence": "NSE/GICS classification"}
+{"source": "ONGC.NS", "target": "country:IN", "relationship": "domiciled_in", "weight": 1.0, "sign": 1, "lag": "immediate", "evidence": "Listed on NSE India"}
+{"source": "BHARTIARTL.NS", "target": "sector:communication_services", "relationship": "belongs_to_sector", "weight": 1.0, "sign": 1, "lag": "immediate", "evidence": "NSE/GICS classification"}
+{"source": "BHARTIARTL.NS", "target": "country:IN", "relationship": "domiciled_in", "weight": 1.0, "sign": 1, "lag": "immediate", "evidence": "Listed on NSE India"}
+{"source": "SUNPHARMA.NS", "target": "sector:healthcare", "relationship": "belongs_to_sector", "weight": 1.0, "sign": 1, "lag": "immediate", "evidence": "NSE/GICS classification"}
+{"source": "SUNPHARMA.NS", "target": "country:IN", "relationship": "domiciled_in", "weight": 1.0, "sign": 1, "lag": "immediate", "evidence": "Listed on NSE India"}
+{"source": "ADANIENT.NS", "target": "sector:industrials", "relationship": "belongs_to_sector", "weight": 1.0, "sign": 1, "lag": "immediate", "evidence": "NSE/GICS classification"}
+{"source": "ADANIENT.NS", "target": "country:IN", "relationship": "domiciled_in", "weight": 1.0, "sign": 1, "lag": "immediate", "evidence": "Listed on NSE India"}
+{"source": "ONGC.NS", "target": "commodity:oil", "relationship": "produces", "weight": 0.9, "sign": 1, "lag": "immediate", "evidence": "ONGC is India's largest crude producer"}
+{"source": "RELIANCE.NS", "target": "commodity:oil", "relationship": "refining_margin_on", "weight": 0.55, "sign": 1, "lag": "weeks", "evidence": "Reliance refining gains on crude spreads"}
+{"source": "commodity:oil", "target": "TATAMOTORS.NS", "relationship": "cost_input_to", "weight": 0.55, "sign": -1, "lag": "weeks", "evidence": "Fuel + input costs weigh on autos"}
+{"source": "indicator:rbi_repo_rate", "target": "sector:financials", "relationship": "directly_impacts", "weight": 0.85, "sign": 1, "lag": "weeks", "evidence": "Repo rate moves bank margins"}
+{"source": "event:rbi_rate_hike", "target": "indicator:rbi_repo_rate", "relationship": "increases", "weight": 1.0, "sign": 1, "lag": "immediate", "evidence": "RBI hikes the repo rate"}
+{"source": "event:rbi_rate_hike", "target": "HDFCBANK.NS", "relationship": "benefits", "weight": 0.7, "sign": 1, "lag": "weeks", "evidence": "Higher rates lift bank NIM"}
+{"source": "event:rbi_rate_hike", "target": "ICICIBANK.NS", "relationship": "benefits", "weight": 0.7, "sign": 1, "lag": "weeks", "evidence": "Higher rates lift bank NIM"}
+{"source": "event:rbi_rate_hike", "target": "TATAMOTORS.NS", "relationship": "hurts", "weight": 0.55, "sign": -1, "lag": "weeks", "evidence": "Costlier auto loans dent demand"}
+{"source": "event:rupee_crisis", "target": "indicator:inr", "relationship": "weakens", "weight": 0.9, "sign": 1, "lag": "immediate", "evidence": "INR depreciates vs USD"}
+{"source": "event:rupee_crisis", "target": "TCS.NS", "relationship": "benefits", "weight": 0.75, "sign": 1, "lag": "weeks", "evidence": "IT exporter earns in USD"}
+{"source": "event:rupee_crisis", "target": "INFY.NS", "relationship": "benefits", "weight": 0.75, "sign": 1, "lag": "weeks", "evidence": "IT exporter earns in USD"}
+{"source": "event:rupee_crisis", "target": "SUNPHARMA.NS", "relationship": "benefits", "weight": 0.6, "sign": 1, "lag": "weeks", "evidence": "Pharma exporter earns in USD"}
+{"source": "event:rupee_crisis", "target": "RELIANCE.NS", "relationship": "hurts", "weight": 0.5, "sign": -1, "lag": "weeks", "evidence": "Higher crude import bill in INR"}
+{"source": "event:rupee_crisis", "target": "TATAMOTORS.NS", "relationship": "hurts", "weight": 0.55, "sign": -1, "lag": "weeks", "evidence": "Imported components cost more"}
+{"source": "event:monsoon_failure", "target": "sector:consumer_staples", "relationship": "hurts", "weight": 0.7, "sign": -1, "lag": "quarters", "evidence": "Weak rural demand"}
+{"source": "event:monsoon_failure", "target": "indicator:cpi", "relationship": "raises", "weight": 0.7, "sign": 1, "lag": "quarters", "evidence": "Food inflation spikes"}
+{"source": "event:monsoon_failure", "target": "HDFCBANK.NS", "relationship": "hurts", "weight": 0.4, "sign": -1, "lag": "quarters", "evidence": "Rural credit stress"}
+{"source": "event:oil_shock", "target": "ONGC.NS", "relationship": "benefits", "weight": 0.8, "sign": 1, "lag": "days", "evidence": "Crude upcycle lifts ONGC"}
+{"source": "event:oil_shock", "target": "RELIANCE.NS", "relationship": "benefits", "weight": 0.5, "sign": 1, "lag": "days", "evidence": "Refining + upstream exposure"}
+{"source": "event:oil_shock", "target": "TATAMOTORS.NS", "relationship": "hurts", "weight": 0.5, "sign": -1, "lag": "weeks", "evidence": "Fuel cost + demand drag"}
+{"source": "event:oil_shock", "target": "event:rupee_crisis", "relationship": "triggers", "weight": 0.5, "sign": 1, "lag": "weeks", "evidence": "Oil import bill widens deficit, pressures INR"}

@@ -1,0 +1,32 @@
+{
+  "name": "risk-analyst",
+  "description": "Conversational risk-desk copilot: answers what-if questions by propagating events through the knowledge graph onto the desk's book, grounds them in live market data + web research, grows the graph with new findings, and manages the holdings book — all through chat.",
+  "instruction": { "$file": "instruction.md" },
+  "toolsets": ["POD", "WEB_SEARCH", "SUBAGENTS", "TODO", "USER_INTERACTION", "SPEECH", "SKILLS", "WORKSPACE_CLI"],
+  "visibility": "POD",
+  "permission_mode": "auto",
+  "permissions": { "grants": [
+    { "resource_type": "datastore_table", "resource_name": "nodes",
+      "permission_ids": ["datastore.table.read", "datastore.record.read", "datastore.record.write"] },
+    { "resource_type": "datastore_table", "resource_name": "strands",
+      "permission_ids": ["datastore.table.read", "datastore.record.read", "datastore.record.write"] },
+    { "resource_type": "datastore_table", "resource_name": "holdings",
+      "permission_ids": ["datastore.table.read", "datastore.record.read", "datastore.record.write"] },
+    { "resource_type": "datastore_table", "resource_name": "pulses",
+      "permission_ids": ["datastore.table.read", "datastore.record.read", "datastore.record.write"] },
+    { "resource_type": "function", "resource_name": "run_pulse",
+      "permission_ids": ["function.read", "function.execute"] },
+    { "resource_type": "function", "resource_name": "get_market_data",
+      "permission_ids": ["function.read", "function.execute"] },
+    { "resource_type": "function", "resource_name": "add_strand",
+      "permission_ids": ["function.read", "function.execute"] },
+    { "resource_type": "function", "resource_name": "export_to_doc",
+      "permission_ids": ["function.read", "function.execute"] },
+    { "resource_type": "connector", "resource_name": "gmail", "permission_ids": ["connector.use"] },
+    { "resource_type": "connector", "resource_name": "telegram", "permission_ids": ["connector.use"] },
+    { "resource_type": "connector", "resource_name": "notion", "permission_ids": ["connector.use"] },
+    { "resource_type": "connector", "resource_name": "excel", "permission_ids": ["connector.use"] },
+    { "resource_type": "connector", "resource_name": "google_docs", "permission_ids": ["connector.use"] },
+    { "resource_type": "connector", "resource_name": "airtable", "permission_ids": ["connector.use"] }
+  ] }
+}

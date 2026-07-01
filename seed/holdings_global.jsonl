@@ -1,0 +1,10 @@
+{"ticker": "AAPL", "name": "Apple Inc.", "weight": 0.12}
+{"ticker": "NVDA", "name": "NVIDIA Corp.", "weight": 0.12}
+{"ticker": "XOM", "name": "Exxon Mobil", "weight": 0.1}
+{"ticker": "JPM", "name": "JPMorgan Chase", "weight": 0.08}
+{"ticker": "RELIANCE.NS", "name": "Reliance Industries", "weight": 0.12}
+{"ticker": "TCS.NS", "name": "Tata Consultancy Services", "weight": 0.12}
+{"ticker": "HDFCBANK.NS", "name": "HDFC Bank", "weight": 0.1}
+{"ticker": "ONGC.NS", "name": "Oil & Natural Gas Corp", "weight": 0.08}
+{"ticker": "TATAMOTORS.NS", "name": "Tata Motors", "weight": 0.08}
+{"ticker": "INFY.NS", "name": "Infosys", "weight": 0.08}

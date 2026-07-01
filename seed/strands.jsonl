@@ -1,0 +1,59 @@
+{"source": "AAPL", "target": "sector:technology", "relationship": "belongs_to_sector", "weight": 1.0, "sign": 1, "lag": "immediate", "evidence": "GICS classification"}
+{"source": "MSFT", "target": "sector:technology", "relationship": "belongs_to_sector", "weight": 1.0, "sign": 1, "lag": "immediate", "evidence": "GICS classification"}
+{"source": "NVDA", "target": "sector:technology", "relationship": "belongs_to_sector", "weight": 1.0, "sign": 1, "lag": "immediate", "evidence": "GICS classification"}
+{"source": "TSM", "target": "sector:technology", "relationship": "belongs_to_sector", "weight": 1.0, "sign": 1, "lag": "immediate", "evidence": "GICS classification"}
+{"source": "AVGO", "target": "sector:technology", "relationship": "belongs_to_sector", "weight": 1.0, "sign": 1, "lag": "immediate", "evidence": "GICS classification"}
+{"source": "GOOGL", "target": "sector:communication_services", "relationship": "belongs_to_sector", "weight": 1.0, "sign": 1, "lag": "immediate", "evidence": "GICS classification"}
+{"source": "META", "target": "sector:communication_services", "relationship": "belongs_to_sector", "weight": 1.0, "sign": 1, "lag": "immediate", "evidence": "GICS classification"}
+{"source": "AMZN", "target": "sector:consumer_discretionary", "relationship": "belongs_to_sector", "weight": 1.0, "sign": 1, "lag": "immediate", "evidence": "GICS classification"}
+{"source": "TSLA", "target": "sector:consumer_discretionary", "relationship": "belongs_to_sector", "weight": 1.0, "sign": 1, "lag": "immediate", "evidence": "GICS classification"}
+{"source": "XOM", "target": "sector:energy", "relationship": "belongs_to_sector", "weight": 1.0, "sign": 1, "lag": "immediate", "evidence": "GICS classification"}
+{"source": "CVX", "target": "sector:energy", "relationship": "belongs_to_sector", "weight": 1.0, "sign": 1, "lag": "immediate", "evidence": "GICS classification"}
+{"source": "JPM", "target": "sector:financials", "relationship": "belongs_to_sector", "weight": 1.0, "sign": 1, "lag": "immediate", "evidence": "GICS classification"}
+{"source": "BAC", "target": "sector:financials", "relationship": "belongs_to_sector", "weight": 1.0, "sign": 1, "lag": "immediate", "evidence": "GICS classification"}
+{"source": "DAL", "target": "sector:industrials", "relationship": "belongs_to_sector", "weight": 1.0, "sign": 1, "lag": "immediate", "evidence": "GICS classification"}
+{"source": "UAL", "target": "sector:industrials", "relationship": "belongs_to_sector", "weight": 1.0, "sign": 1, "lag": "immediate", "evidence": "GICS classification"}
+{"source": "TSM", "target": "country:TW", "relationship": "domiciled_in", "weight": 1.0, "sign": 1, "lag": "immediate", "evidence": "SEC/exchange filing"}
+{"source": "AAPL", "target": "country:US", "relationship": "domiciled_in", "weight": 1.0, "sign": 1, "lag": "immediate", "evidence": "SEC/exchange filing"}
+{"source": "MSFT", "target": "country:US", "relationship": "domiciled_in", "weight": 1.0, "sign": 1, "lag": "immediate", "evidence": "SEC/exchange filing"}
+{"source": "XOM", "target": "country:US", "relationship": "domiciled_in", "weight": 1.0, "sign": 1, "lag": "immediate", "evidence": "SEC/exchange filing"}
+{"source": "JPM", "target": "country:US", "relationship": "domiciled_in", "weight": 1.0, "sign": 1, "lag": "immediate", "evidence": "SEC/exchange filing"}
+{"source": "TSM", "target": "AAPL", "relationship": "supplies_chips_to", "weight": 0.9, "sign": 1, "lag": "weeks", "evidence": "TSMC fabricates Apple A/M-series silicon"}
+{"source": "TSM", "target": "NVDA", "relationship": "supplies_chips_to", "weight": 0.9, "sign": 1, "lag": "weeks", "evidence": "TSMC fabricates NVIDIA GPUs"}
+{"source": "TSM", "target": "AVGO", "relationship": "supplies_chips_to", "weight": 0.85, "sign": 1, "lag": "weeks", "evidence": "TSMC fabricates Broadcom chips"}
+{"source": "commodity:lithium", "target": "TSLA", "relationship": "supply_chain_input", "weight": 0.85, "sign": 1, "lag": "quarters", "evidence": "EV battery cell dependency"}
+{"source": "commodity:oil", "target": "DAL", "relationship": "cost_input_to", "weight": 0.8, "sign": -1, "lag": "weeks", "evidence": "Jet fuel is a major airline cost"}
+{"source": "commodity:oil", "target": "UAL", "relationship": "cost_input_to", "weight": 0.8, "sign": -1, "lag": "weeks", "evidence": "Jet fuel is a major airline cost"}
+{"source": "XOM", "target": "commodity:oil", "relationship": "produces", "weight": 0.95, "sign": 1, "lag": "immediate", "evidence": "Exxon is a major integrated oil producer"}
+{"source": "CVX", "target": "commodity:oil", "relationship": "produces", "weight": 0.92, "sign": 1, "lag": "immediate", "evidence": "Chevron is a major oil producer"}
+{"source": "commodity:oil", "target": "sector:energy", "relationship": "primary_commodity", "weight": 0.95, "sign": 1, "lag": "immediate", "evidence": "Oil drives energy-sector revenue"}
+{"source": "commodity:natural_gas", "target": "sector:utilities", "relationship": "fuel_input", "weight": 0.7, "sign": -1, "lag": "weeks", "evidence": "Gas prices move utility input costs"}
+{"source": "commodity:copper", "target": "sector:industrials", "relationship": "input_to", "weight": 0.6, "sign": -1, "lag": "quarters", "evidence": "Copper is a core industrial input"}
+{"source": "indicator:fed_funds_rate", "target": "sector:technology", "relationship": "inversely_impacts", "weight": 0.75, "sign": -1, "lag": "weeks", "evidence": "Higher rates compress growth valuations"}
+{"source": "indicator:fed_funds_rate", "target": "sector:financials", "relationship": "directly_impacts", "weight": 0.9, "sign": 1, "lag": "weeks", "evidence": "Rate changes move bank net interest margin"}
+{"source": "indicator:fed_funds_rate", "target": "sector:real_estate", "relationship": "inversely_impacts", "weight": 0.85, "sign": -1, "lag": "weeks", "evidence": "Mortgage costs rise with rates"}
+{"source": "indicator:10y_yield", "target": "sector:technology", "relationship": "inversely_impacts", "weight": 0.7, "sign": -1, "lag": "weeks", "evidence": "Long rates discount future tech cash flows"}
+{"source": "indicator:cpi", "target": "indicator:fed_funds_rate", "relationship": "drives", "weight": 0.8, "sign": 1, "lag": "quarters", "evidence": "Hot CPI pushes the Fed to hike"}
+{"source": "indicator:dxy", "target": "sector:materials", "relationship": "inversely_impacts", "weight": 0.5, "sign": -1, "lag": "weeks", "evidence": "Strong dollar weighs on commodities"}
+{"source": "event:oil_shock", "target": "commodity:oil", "relationship": "spikes_price_of", "weight": 0.95, "sign": 1, "lag": "immediate", "evidence": "Oil shock raises crude prices"}
+{"source": "event:oil_shock", "target": "sector:energy", "relationship": "benefits", "weight": 0.8, "sign": 1, "lag": "days", "evidence": "Producers gain on higher prices"}
+{"source": "event:oil_shock", "target": "sector:consumer_discretionary", "relationship": "hurts", "weight": 0.7, "sign": -1, "lag": "weeks", "evidence": "Fuel costs squeeze discretionary spend"}
+{"source": "event:oil_shock", "target": "XOM", "relationship": "benefits", "weight": 0.85, "sign": 1, "lag": "days", "evidence": "Exxon revenue rises with oil"}
+{"source": "event:oil_shock", "target": "CVX", "relationship": "benefits", "weight": 0.82, "sign": 1, "lag": "days", "evidence": "Chevron revenue rises with oil"}
+{"source": "event:middle_east_conflict", "target": "event:oil_shock", "relationship": "triggers", "weight": 0.85, "sign": 1, "lag": "immediate", "evidence": "Regional conflict threatens oil supply"}
+{"source": "event:middle_east_conflict", "target": "commodity:gold", "relationship": "spikes_price_of", "weight": 0.7, "sign": 1, "lag": "days", "evidence": "Safe-haven demand lifts gold"}
+{"source": "event:middle_east_conflict", "target": "indicator:vix", "relationship": "raises", "weight": 0.75, "sign": 1, "lag": "immediate", "evidence": "Geopolitical risk spikes volatility"}
+{"source": "event:rate_hike", "target": "indicator:fed_funds_rate", "relationship": "increases", "weight": 1.0, "sign": 1, "lag": "immediate", "evidence": "A hike is the funds rate rising"}
+{"source": "event:rate_hike", "target": "sector:technology", "relationship": "hurts", "weight": 0.75, "sign": -1, "lag": "weeks", "evidence": "Higher rates compress growth stocks"}
+{"source": "event:rate_hike", "target": "sector:financials", "relationship": "benefits", "weight": 0.7, "sign": 1, "lag": "weeks", "evidence": "Banks earn more on net interest margin"}
+{"source": "event:semiconductor_shortage", "target": "TSM", "relationship": "increases_demand_for", "weight": 0.9, "sign": 1, "lag": "weeks", "evidence": "TSMC pricing power rises in shortage"}
+{"source": "event:semiconductor_shortage", "target": "TSLA", "relationship": "hurts", "weight": 0.8, "sign": -1, "lag": "weeks", "evidence": "Tesla output constrained by chips"}
+{"source": "event:semiconductor_shortage", "target": "AAPL", "relationship": "hurts", "weight": 0.7, "sign": -1, "lag": "weeks", "evidence": "iPhone build delayed by chip constraints"}
+{"source": "event:semiconductor_shortage", "target": "NVDA", "relationship": "hurts", "weight": 0.6, "sign": -1, "lag": "weeks", "evidence": "GPU supply constrained"}
+{"source": "event:trade_war", "target": "TSM", "relationship": "hurts", "weight": 0.75, "sign": -1, "lag": "quarters", "evidence": "Tariffs/export controls hit Taiwan chips"}
+{"source": "event:trade_war", "target": "commodity:copper", "relationship": "hurts", "weight": 0.5, "sign": -1, "lag": "quarters", "evidence": "Trade slowdown cuts industrial demand"}
+{"source": "event:trade_war", "target": "indicator:dxy", "relationship": "raises", "weight": 0.55, "sign": 1, "lag": "weeks", "evidence": "Risk-off lifts the dollar"}
+{"source": "event:recession", "target": "indicator:fed_funds_rate", "relationship": "lowers", "weight": 0.7, "sign": -1, "lag": "quarters", "evidence": "Fed cuts into a downturn"}
+{"source": "event:recession", "target": "sector:consumer_discretionary", "relationship": "hurts", "weight": 0.85, "sign": -1, "lag": "quarters", "evidence": "Discretionary spend falls in recession"}
+{"source": "event:recession", "target": "sector:financials", "relationship": "hurts", "weight": 0.7, "sign": -1, "lag": "quarters", "evidence": "Credit losses rise in recession"}
+{"source": "event:recession", "target": "indicator:vix", "relationship": "raises", "weight": 0.8, "sign": 1, "lag": "weeks", "evidence": "Recession fear spikes volatility"}

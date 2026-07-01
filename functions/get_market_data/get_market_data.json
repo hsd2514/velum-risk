@@ -1,0 +1,8 @@
+{
+  "name": "get_market_data",
+  "description": "Live price, P/E, market cap and sector for a ticker via Yahoo Finance. Grounds analysis in real numbers.",
+  "type": "API",
+  "visibility": "POD",
+  "code": { "$file": "code.py" },
+  "permissions": { "grants": [] }
+}

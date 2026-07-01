@@ -1,0 +1,13 @@
+{
+  "name": "add_strand",
+  "description": "Record a researched finding into the graph: upsert the source and target nodes (by node_key) and create/replace the weighted strand between them with evidence.",
+  "type": "API",
+  "visibility": "POD",
+  "code": { "$file": "code.py" },
+  "permissions": { "grants": [
+    { "resource_type": "datastore_table", "resource_name": "nodes",
+      "permission_ids": ["datastore.table.read", "datastore.record.read", "datastore.record.write"] },
+    { "resource_type": "datastore_table", "resource_name": "strands",
+      "permission_ids": ["datastore.table.read", "datastore.record.read", "datastore.record.write"] }
+  ] }
+}

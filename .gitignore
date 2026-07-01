@@ -1,0 +1,6 @@
+.env
+*.env
+apps/velum-app/dist.zip
+__pycache__/
+*.pyc
+.lemma/

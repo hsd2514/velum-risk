@@ -1,0 +1,20 @@
+{
+  // A saved event-impact analysis ("pulse"). One row per run. Shared.
+  "name": "pulses",
+  "primary_key_column": "id",
+  "enable_rls": false,
+  "visibility": "POD",
+  "columns": [
+    { "name": "event", "type": "TEXT", "required": true, "max_length": 300 },
+    { "name": "status", "type": "ENUM", "required": true, "default": "running",
+      "options": ["running", "complete", "error"] },
+    { "name": "summary", "type": "TEXT", "max_length": 4000 },
+    // impacted: ranked [{node_key, name, node_type, severity, sign, lag}] from the pulse function.
+    { "name": "impacted", "type": "JSON" },
+    // portfolio_impact: [{ticker, weight, severity, sign, contribution}] + net figure.
+    { "name": "portfolio_impact", "type": "JSON" },
+    // graph: {nodes:[...], strands:[...]} subgraph the pulse traversed, for the app to render.
+    { "name": "graph", "type": "JSON" }
+  ],
+  "config": {}
+}

@@ -1,0 +1,7 @@
+{"ticker": "AAPL", "name": "Apple Inc.", "weight": 0.22}
+{"ticker": "NVDA", "name": "NVIDIA Corp.", "weight": 0.18}
+{"ticker": "XOM", "name": "Exxon Mobil", "weight": 0.15}
+{"ticker": "JPM", "name": "JPMorgan Chase", "weight": 0.15}
+{"ticker": "TSLA", "name": "Tesla Inc.", "weight": 0.1}
+{"ticker": "DAL", "name": "Delta Air Lines", "weight": 0.1}
+{"ticker": "TSM", "name": "Taiwan Semiconductor", "weight": 0.1}

@@ -1,0 +1,18 @@
+{
+  // Knowledge-graph entities. Shared across the desk (enable_rls:false).
+  "name": "nodes",
+  "primary_key_column": "id",
+  "enable_rls": false,
+  "visibility": "POD",
+  "columns": [
+    // node_key is the velum-style id, e.g. "AAPL", "commodity:oil", "event:oil_shock".
+    // It is the human-meaningful key strands reference; the table's own UUID "id" is separate.
+    { "name": "node_key", "type": "TEXT", "required": true, "max_length": 120 },
+    { "name": "name", "type": "TEXT", "required": true, "max_length": 200 },
+    { "name": "node_type", "type": "ENUM", "required": true, "default": "company",
+      "options": ["company", "sector", "commodity", "country", "indicator", "event"] },
+    { "name": "ticker", "type": "TEXT", "max_length": 24 },
+    { "name": "meta", "type": "JSON" }
+  ],
+  "config": {}
+}

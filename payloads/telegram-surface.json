@@ -1,0 +1,18 @@
+{
+  // TEMPLATE — Telegram surface for the risk-analyst agent.
+  // Not auto-imported: it needs a connector account that must be set up first.
+  //
+  // Setup (records in README):
+  //   1. Create a Telegram bot via @BotFather, copy the bot token.
+  //   2. lemma connectors auth-configs create telegram   (paste token)
+  //   3. lemma connectors accounts create ...             (get the account uuid)
+  //   4. Put that uuid in account_id below, move this file to
+  //      surfaces/telegram/telegram.json, then: lemma pods import ./surfaces/telegram
+  "name": "telegram",
+  "platform": "TELEGRAM",
+  "default_agent_name": "risk-analyst",
+  "credential_mode": "CUSTOM",
+  "account_id": "<telegram-connector-account-uuid>",
+  "is_enabled": true,
+  "config": {}
+}
